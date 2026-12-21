@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block h1 %}Overview{% endblock %}
+{% block sub %}Satellite hotspots and weather-driven fire risk across Uttarakhand{% endblock %}
+{% block body %}
+<div class="grid g4">
+  <div class="card kpi" style="--c:var(--ember)"><div class="ic"><svg width="18" height="18"><use href="#i-risk"/></svg></div><div class="v">{{ s.det_24h }}</div><div class="d">Hotspots in last 24 h · {{ s.det_7d }} in 7 days</div></div>
+  <div class="card kpi" style="--c:var(--critical)"><div class="ic"><svg width="18" height="18"><use href="#i-bell"/></svg></div><div class="v">{{ s.open_alerts }}</div><div class="d">Open alerts waiting to be acknowledged</div></div>
+  <div class="card kpi" style="--c:var(--high)"><div class="ic"><svg width="18" height="18"><use href="#i-map"/></svg></div><div class="v">{{ s.critical|add:s.high }}</div><div class="d">{{ s.critical }} critical · {{ s.high }} high-risk cells today</div></div>
+  <div class="card kpi" style="--c:var(--blue)"><div class="ic"><svg width="18" height="18"><use href="#i-chart"/></svg></div><div class="v">{{ s.cells }}</div><div class="d">Grid cells monitored (0.25° ≈ 25 km){% if s.risk_day %} · scored {{ s.risk_day }}{% endif %}</div></div>
+</div>
+<div class="grid g21" style="margin-top:16px">
+  <div class="card" style="padding:12px;display:flex;flex-direction:column"><h3 style="padding:6px 6px 0">Live map <a class="btn s" href="{% url 'map' %}">Open full map →</a></h3><div id="map" class="map" style="flex:1;min-height:430px"></div></div>
+  <div class="card"><h3>Latest alerts <a href="{% url 'alerts' %}" style="color:var(--ember)">View all</a></h3>
+    <div class="tl">{% for a in recent %}
+      <div class="it" style="--c:var(--{{ a.severity }})"><span class="dot"></span><div><div class="m"><span class="pill {{ a.severity }}">{{ a.severity }}</span> {{ a.message|truncatechars:110 }}</div><div class="t">{{ a.created|timesince }} ago · {{ a.channel }}</div></div></div>
+    {% empty %}<p class="note">No alerts yet. Run <code>python manage.py run_alerts</code>.</p>{% endfor %}</div></div>
+</div>
+<div class="grid g3" style="margin-top:16px">
+  <div class="card"><h3>Hotspots, last 30 days</h3><div style="height:240px"><canvas id="daily"></canvas></div></div>
+  <div class="card"><h3>Risk bands today</h3><div style="height:240px"><canvas id="bands"></canvas></div></div>
+  <div class="card"><h3>Highest-risk cells</h3>
+    {% for r in top %}<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>{{ r.district }}</b> <span class="pill {{ r.band }}" style="float:right">{{ r.band }}</span>
+      <div class="chips">{% for d in r.drivers %}<span class="chip">{{ d.label }}</span>{% endfor %}</div></div>
+    {% empty %}<p class="note">No risk scores yet.</p>{% endfor %}</div>
+</div>
+{% endblock %}
+{% block js %}<script>
+fetch('/api/summary/').then(r=>r.json()).then(s=>{
+  WG.chartDefaults();
+  new Chart(document.getElementById('bands'),{type:'doughnut',data:{labels:['Low','Moderate','High','Critical'],
+    datasets:[{data:[s.low,s.moderate,s.high,s.critical],backgroundColor:[WG.band.low,WG.band.moderate,WG.band.high,WG.band.critical],borderColor:'#11151a',borderWidth:3}]},
+    options:{maintainAspectRatio:false,cutout:'66%',plugins:{legend:{position:'right'}}}});
+});
+fetch('/api/analytics/').then(r=>r.json()).then(a=>{
+  new Chart(document.getElementById('daily'),{type:'bar',data:{labels:a.daily.map(x=>x.d.slice(5)),datasets:[{data:a.daily.map(x=>x.n),backgroundColor:'#ff5a36',borderRadius:4}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8},grid:{display:false}},y:{beginAtZero:true}}}});
+});
+const STATE_PTS = {{ state }};
+const m = WG.map('map', STATE_PTS); setTimeout(()=>{m.invalidateSize();m.fitBounds(L.polygon(STATE_PTS).getBounds(),{padding:[20,20]});},200);
+Promise.all([fetch('/api/risk/').then(r=>r.json()), fetch('/api/detections/?hours=168').then(r=>r.json())]).then(([r,d])=>{
+  WG.riskLayer(r).addTo(m); WG.fireLayer(d).addTo(m);
+});
+</script>{% endblock %}

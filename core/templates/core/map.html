@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+{% block title %}Fire map{% endblock %}
+{% block h1 %}Fire map{% endblock %}
+{% block sub %}Hotspots and risk zones. Click any cell or marker for details.{% endblock %}
+{% block body %}
+<div class="mapwrap"><div id="map" class="map" style="height:100%"></div>
+  <div class="panel">
+    <b>Layers</b>
+    <label><input type="checkbox" id="lr" checked> Risk zones</label>
+    <label><input type="checkbox" id="lf" checked> Satellite hotspots</label>
+    <div class="note" style="margin-top:8px">Hotspot window</div>
+    <select id="win"><option value="24">Last 24 hours</option><option value="72">Last 3 days</option><option value="168" selected>Last 7 days</option><option value="720">Last 30 days</option></select>
+    <div class="note">Base map</div>
+    <select id="base"><option value="dark">Dark</option><option value="sat">Satellite imagery</option></select>
+    <div class="note" id="cnt"></div>
+  </div>
+  <div class="legend"><b>Risk</b>
+    <div><i style="background:var(--low)"></i>Low</div><div><i style="background:var(--moderate)"></i>Moderate</div>
+    <div><i style="background:var(--high)"></i>High</div><div><i style="background:var(--critical)"></i>Critical</div>
+    <b style="display:block;margin-top:6px">Hotspot confidence</b>
+    <div><i style="background:#8d98a5;border-radius:50%"></i>Low</div><div><i style="background:#ffb020;border-radius:50%"></i>Nominal</div><div><i style="background:#ff3b30;border-radius:50%"></i>High</div></div>
+</div>
+{% endblock %}
+{% block js %}<script>
+const m = WG.map('map', {{ state|safe }});
+let riskL, fireL;
+fetch('/api/risk/').then(r=>r.json()).then(d=>{riskL=WG.riskLayer(d).addTo(m);});
+function loadFires(){
+  if(fireL) m.removeLayer(fireL);
+  fetch('/api/detections/?hours='+document.getElementById('win').value).then(r=>r.json()).then(d=>{
+    fireL=WG.fireLayer(d); if(document.getElementById('lf').checked) fireL.addTo(m);
+    document.getElementById('cnt').textContent=d.count+' hotspots shown';});
+}
+loadFires();
+win.onchange=loadFires;
+lr.onchange=e=>e.target.checked?riskL.addTo(m):m.removeLayer(riskL);
+lf.onchange=e=>e.target.checked?fireL.addTo(m):m.removeLayer(fireL);
+base.onchange=e=>{m.removeLayer(m._base);m._base=WG.tiles[e.target.value]().addTo(m);m._base.bringToBack();};
+</script>{% endblock %}

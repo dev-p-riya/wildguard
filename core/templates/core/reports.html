@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block h1 %}Reports{% endblock %}
+{% block sub %}Download the data, or print this page as a PDF summary{% endblock %}
+{% block body %}
+<div class="grid g3">
+  <div class="card"><h3>Detections</h3><p class="note" style="margin-bottom:14px">Every stored hotspot with time, position, confidence and FRP.</p><a class="btn p" href="{% url 'export' 'detections' %}">Download CSV</a></div>
+  <div class="card"><h3>Risk map</h3><p class="note" style="margin-bottom:14px">Latest score, band and top drivers for each grid cell.</p><a class="btn p" href="{% url 'export' 'risk' %}">Download CSV</a></div>
+  <div class="card"><h3>Alert log</h3><p class="note" style="margin-bottom:14px">All alerts with severity, channel and acknowledgement status.</p><a class="btn p" href="{% url 'export' 'alerts' %}">Download CSV</a></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>Situation summary · {{ now|date:"d M Y, H:i" }} <button class="btn s" onclick="window.print()">Print / save as PDF</button></h3>
+<ul class="clean"><li><b>{{ s.det_24h }}</b> satellite hotspots in the last 24 hours, <b>{{ s.det_7d }}</b> in the last 7 days.</li>
+<li><b>{{ s.critical }}</b> critical and <b>{{ s.high }}</b> high-risk grid cells out of {{ s.cells }} monitored{% if s.risk_day %} (scored for {{ s.risk_day }}){% endif %}.</li>
+<li><b>{{ s.open_alerts }}</b> alerts still open.</li>
+{% if run %}<li>Risk model in use: <b>{{ run.best_model }}</b>, trained {{ run.created|date:"d M Y" }}{% if run.is_demo %} (synthetic demo run){% endif %}.</li>{% endif %}</ul>
+<p class="note" style="margin-top:10px">Hotspots can come from forest fire, crop-residue burning or other heat sources. Confirm on the ground before acting.</p></div>{% endblock %}

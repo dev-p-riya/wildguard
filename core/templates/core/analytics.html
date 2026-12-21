@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block h1 %}Analytics{% endblock %}
+{% block sub %}When and where hotspots have been detected{% endblock %}
+{% block body %}
+<div class="grid g2">
+  <div class="card"><h3>Hotspots per month</h3><canvas id="m" height="150"></canvas></div>
+  <div class="card"><h3>Top districts by hotspots</h3><canvas id="d" height="150"></canvas></div>
+  <div class="card"><h3>Detection confidence</h3><canvas id="c" height="150"></canvas></div>
+  <div class="card"><h3>Day vs night passes</h3><canvas id="n" height="150"></canvas></div>
+</div>{% endblock %}
+{% block js %}<script>
+WG.chartDefaults();
+fetch('/api/analytics/').then(r=>r.json()).then(a=>{
+  new Chart(m,{type:'line',data:{labels:a.monthly.map(x=>x.m),datasets:[{data:a.monthly.map(x=>x.n),borderColor:'#ff5a36',backgroundColor:'rgba(255,90,54,.15)',fill:true,tension:.35,pointRadius:0}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:10},grid:{display:false}}}}});
+  new Chart(d,{type:'bar',data:{labels:a.districts.map(x=>x.d),datasets:[{data:a.districts.map(x=>x.n),backgroundColor:'#ffb020',borderRadius:5}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{y:{grid:{display:false}}}}});
+  new Chart(c,{type:'doughnut',data:{labels:['Low','Nominal','High'],datasets:[{data:[a.confidence.low,a.confidence.nominal,a.confidence.high],backgroundColor:['#8d98a5','#ffb020','#ff3b30'],borderColor:'#11151a',borderWidth:3}]},options:{cutout:'62%',plugins:{legend:{position:'right'}}}});
+  new Chart(n,{type:'doughnut',data:{labels:['Day','Night'],datasets:[{data:[a.daynight.day,a.daynight.night],backgroundColor:['#4aa3ff','#6c5ce7'],borderColor:'#11151a',borderWidth:3}]},options:{cutout:'62%',plugins:{legend:{position:'right'}}}});
+});
+</script>{% endblock %}

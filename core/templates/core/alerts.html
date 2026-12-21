@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block h1 %}Alerts{% endblock %}
+{% block sub %}{{ open }} waiting for acknowledgement. New alerts are also sent to Telegram when a bot is configured.{% endblock %}
+{% block body %}
+<div class="filters"><a href="?" class="{% if not sev %}on{% endif %}">All</a>
+<a href="?severity=critical" class="{% if sev == 'critical' %}on{% endif %}">Critical</a><a href="?severity=high" class="{% if sev == 'high' %}on{% endif %}">High</a><a href="?severity=moderate" class="{% if sev == 'moderate' %}on{% endif %}">Moderate</a></div>
+<div class="card" style="padding:6px 12px"><table>
+<tr><th>When</th><th>Severity</th><th>Type</th><th>Where</th><th>Details</th><th>Sent via</th><th></th></tr>
+{% for a in alerts %}<tr>
+ <td style="white-space:nowrap">{{ a.created|date:"d M, H:i" }}</td><td><span class="pill {{ a.severity }}">{{ a.severity }}</span></td>
+ <td>{{ a.kind }}</td><td>{{ a.district }}<div class="note">{{ a.latitude|floatformat:3 }}, {{ a.longitude|floatformat:3 }}</div></td>
+ <td style="max-width:420px">{{ a.message }}</td><td>{{ a.channel }}</td>
+ <td>{% if a.acknowledged %}<span class="note">✓ acknowledged</span>{% else %}<form method="post" action="{% url 'ack' a.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn s">Acknowledge</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="note">No alerts.</td></tr>{% endfor %}</table></div>{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block title %}Risk analysis{% endblock %}
+{% block h1 %}Risk analysis{% endblock %}
+{% block sub %}Where weather conditions favour a fire starting or spreading. This is a ranking, not a guarantee.{% endblock %}
+{% block body %}
+<div class="grid g4">
+  <div class="card kpi" style="--c:var(--critical)"><div class="v">{{ s.critical }}</div><div class="d">Critical cells</div></div>
+  <div class="card kpi" style="--c:var(--high)"><div class="v">{{ s.high }}</div><div class="d">High-risk cells</div></div>
+  <div class="card kpi" style="--c:var(--moderate)"><div class="v">{{ s.moderate }}</div><div class="d">Moderate cells</div></div>
+  <div class="card kpi" style="--c:var(--low)"><div class="v">{{ s.low }}</div><div class="d">Low-risk cells</div></div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+  <div class="card"><h3>By district</h3>
+    <table><tr><th>District</th><th>Band</th><th>Peak score</th><th></th></tr>
+    {% for d in districts %}<tr><td><b>{{ d.district }}</b><div class="note">{{ d.cells }} cell{{ d.cells|pluralize }}</div></td><td><span class="pill {{ d.band }}">{{ d.band }}</span></td><td>{% widthratio d.max 1 100 %}%</td><td style="width:34%"><div class="bar"><i style="width:{% widthratio d.max 1 100 %}%"></i></div></td></tr>{% endfor %}</table></div>
+  <div class="card"><h3>Top cells and why</h3>
+    {% for r in rows %}<div style="padding:10px 0;border-bottom:1px solid var(--line)">
+      <b>{{ r.district }}</b> <span class="note">({{ r.latitude|floatformat:2 }}, {{ r.longitude|floatformat:2 }})</span>
+      <span class="pill {{ r.band }}" style="float:right">{% widthratio r.score 1 100 %}% · {{ r.band }}</span>
+      <div class="chips">{% for d in r.drivers %}<span class="chip">{{ d.label }} · {{ d.value }}</span>{% endfor %}</div></div>
+    {% empty %}<p class="note">No predictions yet.</p>{% endfor %}</div>
+</div>
+<p class="note" style="margin-top:14px">Bands are relative: moderate, high and critical mean the top 20%, 5% and 1% of scores on the validation period, not calibrated probabilities. “Why” chips come from a perturbation test: each factor is replaced by its typical value and the drop in score is measured.</p>
+{% endblock %}

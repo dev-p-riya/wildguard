@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}Weather{% endblock %}
+{% block h1 %}Weather conditions{% endblock %}
+{% block sub %}District averages of the fire-weather inputs{% if day %} for {{ day }}{% endif %}. High temperature alone is not a fire.{% endblock %}
+{% block body %}
+<div class="grid g3">
+{% for c in cards %}<div class="card"><h3>{{ c.district }}</h3>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="big">{{ c.temp|floatformat:0 }}°C</span><span class="note">max temperature</span></div>
+  <div class="metric"><span>Humidity (min)</span><div class="bar"><i style="width:{{ c.rh|floatformat:0 }}%;background:linear-gradient(90deg,var(--blue),#7cc4ff)"></i></div><b>{{ c.rh|floatformat:0 }}%</b></div>
+  <div class="metric"><span>Wind (max)</span><div class="bar"><i style="width:{{ c.wind|floatformat:0 }}%"></i></div><b>{{ c.wind|floatformat:0 }} km/h</b></div>
+  <div class="metric"><span>Rain, 7 days</span><div class="bar"><i style="width:{{ c.rain|floatformat:0 }}%;background:linear-gradient(90deg,var(--blue),#7cc4ff)"></i></div><b>{{ c.rain|floatformat:1 }} mm</b></div>
+  <div class="metric"><span>Dry spell</span><div class="bar"><i style="width:{% widthratio c.dry 30 100 %}%"></i></div><b>{{ c.dry|floatformat:0 }} d</b></div>
+</div>{% empty %}<div class="card"><p class="note">No weather data. Run <code>python manage.py fetch_weather</code>.</p></div>{% endfor %}
+</div>{% endblock %}

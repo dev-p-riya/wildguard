@@ -1,0 +1,42 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WildGuard · {% block title %}Wildfire monitoring{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+<link rel="stylesheet" href="{% static 'core/app.css' %}">
+</head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+<symbol id="i-risk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 11a3.5 3.5 0 0 1-.5 7z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="12" cy="10" r="2"/><path d="M7.5 7.5l3 1.5M16.5 7.5l-3 1.5M12 12v4"/></symbol>
+</defs></svg>
+<aside class="side">
+  <div class="brand"><div class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2.5 1.2-4 2.5-5.2.1 2 .9 3 2 3.4C10 8.5 10.5 5 12 2z"/></svg></div><div>WildGuard<small>UTTARAKHAND · EARLY WARNING</small></div></div>
+  <nav class="nav">
+    {% with p=page %}
+    <a href="{% url 'overview' %}" class="{% if p == 'overview' %}on{% endif %}"><svg><use href="#i-home"/></svg>Overview</a>
+    <a href="{% url 'map' %}" class="{% if p == 'map' %}on{% endif %}"><svg><use href="#i-map"/></svg>Fire map</a>
+    <a href="{% url 'risk' %}" class="{% if p == 'risk' %}on{% endif %}"><svg><use href="#i-risk"/></svg>Risk analysis</a>
+    <a href="{% url 'weather' %}" class="{% if p == 'weather' %}on{% endif %}"><svg><use href="#i-cloud"/></svg>Weather</a>
+    <a href="{% url 'analytics' %}" class="{% if p == 'analytics' %}on{% endif %}"><svg><use href="#i-chart"/></svg>Analytics</a>
+    <a href="{% url 'alerts' %}" class="{% if p == 'alerts' %}on{% endif %}"><svg><use href="#i-bell"/></svg>Alerts</a>
+    <a href="{% url 'reports' %}" class="{% if p == 'reports' %}on{% endif %}"><svg><use href="#i-doc"/></svg>Reports</a>
+    <a href="{% url 'method' %}" class="{% if p == 'method' %}on{% endif %}"><svg><use href="#i-brain"/></svg>Model &amp; method</a>
+    {% endwith %}
+  </nav>
+  <div class="foot"><span class="live"><i></i>Monitoring</span><div style="margin-top:6px">VIIRS 375 m hotspots + Open-Meteo weather, 0.25° grid</div></div>
+</aside>
+<main>
+  <div class="top"><div><h1>{% block h1 %}{% endblock %}</h1><div class="sub">{% block sub %}{% endblock %}</div></div>
+  {% if demo_mode %}<span class="demo">● DEMO DATA — synthetic, not real fires</span>{% endif %}</div>
+  {% block body %}{% endblock %}
+</main>
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'core/wg.js' %}"></script>
+{% block js %}{% endblock %}
+</body></html>

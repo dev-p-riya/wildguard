@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block title %}Model &amp; method{% endblock %}
+{% block h1 %}Model &amp; method{% endblock %}
+{% block sub %}How the scores are made and how well they hold up on data the model has not seen{% endblock %}
+{% block body %}
+{% if run %}
+<div class="grid g2">
+ <div class="card"><h3>Deployed model</h3><div class="big">{{ run.best_model }}</div>
+  <p class="note" style="margin:6px 0 12px">Weather and terrain only. Trained on {{ run.meta.first_day }} → {{ run.meta.val_from }}, tuned on {{ run.meta.val_from }} → {{ run.meta.test_from }}, tested on {{ run.meta.test_from }} → {{ run.meta.last_day }}. Fire-day rate in the data: {{ run.meta.positive_pct }}%.</p>
+  {% if run.is_demo %}<span class="demo">Synthetic demo run. Not a real result.</span>{% endif %}
+  <h3 style="margin-top:18px">What drives the score</h3>
+  {% for f in run.importance %}<div class="metric"><span>{{ f.label }}</span><div class="bar"><i style="width:{{ f.bar }}%"></i></div><b>{{ f.importance }}</b></div>{% endfor %}
+  <p class="note">Permutation importance: drop in PR-AUC when the feature is shuffled on the test period.</p></div>
+ <div class="card"><h3>Test-period results by model</h3>
+  <table><tr><th>Features</th><th>Model</th><th>Recall</th><th>Precision</th><th>F1</th><th>PR-AUC</th></tr>
+  {% for r in table %}<tr><td>{{ r.set }}</td><td>{{ r.model }}</td><td>{{ r.recall }}</td><td>{{ r.precision }}</td><td>{{ r.f1 }}</td><td>{{ r.pr_auc|default:"–" }}</td></tr>{% endfor %}</table>
+  <p class="note" style="margin-top:10px">Thresholds are chosen on the validation period, never the test period. The persistence row is the dumb baseline any model has to beat.</p></div>
+</div>
+{% else %}<div class="card"><p>No trained model yet. Run <code>python manage.py train_risk</code>.</p></div>{% endif %}
+<div class="grid g2" style="margin-top:16px">
+ <div class="card"><h3>Data sources</h3><ul class="clean">
+  <li><b>NASA FIRMS</b> · VIIRS 375 m active-fire detections (Suomi NPP). Hotspots, not burned area.</li>
+  <li><b>Open-Meteo</b> · temperature, humidity, wind and rain (forecast + ERA5 archive) and elevation.</li>
+  <li><b>Grid</b> · 0.25° cells clipped to a simplified Uttarakhand outline.</li></ul></div>
+ <div class="card"><h3>Known limits</h3><ul class="clean">
+  <li>A hotspot is a heat anomaly. Crop burning in the Terai and industrial heat also show up.</li>
+  <li>Satellites pass a few times a day, and cloud or heavy smoke can hide a fire.</li>
+  <li>Cells are 25 km wide, so the risk map shows regions, not individual slopes.</li>
+  <li>No vegetation or fuel-moisture layer yet.</li></ul></div>
+</div>{% endblock %}
