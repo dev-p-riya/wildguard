@@ -3,8 +3,9 @@ const WG = {
   conf: {l:'#8d98a5', n:'#ffb020', h:'#ff3b30'},
   STATE: null,
   tiles: {
-    dark: () => L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {maxZoom: 18, attribution: '© OpenStreetMap, © CARTO'}),
-    sat: () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 18, attribution: 'Imagery © Esri'}),
+    // Esri dark grey base map (no key needed). Satellite imagery is the second option.
+    dark: () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {maxZoom: 16, maxNativeZoom: 16, attribution: 'Tiles © Esri, HERE, Garmin, OpenStreetMap contributors'}),
+    sat: () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 17, maxNativeZoom: 17, attribution: 'Imagery © Esri'}),
   },
   map(el, state, base='dark') {
     const m = L.map(el, {zoomControl: false, attributionControl: true}).setView([30.1, 79.1], 8);
